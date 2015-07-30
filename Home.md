@@ -4,6 +4,9 @@ A language that is as easy to use as python but the speed of C. This language wi
 
 Functionality is borrowed from various programming languages (Nim, Julia, Python, C) to allow better abstraction and ease of use.
 
+# Why Another Language?
+Nim is the nearest to my liking but I still find it too complicated. Nim is like Pascal and my preference is C in terms of simplicity.
+
 # Delimiters
 Blocks are grouped by indentation, python-style  
 

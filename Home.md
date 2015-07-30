@@ -1,5 +1,39 @@
 Welcome to the Cmple wiki!
 # The Idea
-A language that is as easy to use as python but the speed of C. This language will be called Cmple (pronounced 'simple') whose syntax is a mix between C (in terms of variable declaration) and python (everything else). A translator to C, called cmple2c, would translate the code to C and then, compiled using C compiler.
+A language that is as easy to use as python but the speed of C. This language will be called Cmple (pronounced 'simple') whose syntax is a mix between C (in terms of variable declaration) and python (everything else). A translator to C, called cmple2c, would translate the Cmple code to C and then, compiled using C compiler.
 
-Functionality is borrowed from various programming languages (Nim, Julia, Python) to allow better abstraction and ease of use.
+Functionality is borrowed from various programming languages (Nim, Julia, Python, C) to allow better abstraction and ease of use.
+
+# Delimiters
+Blocks are grouped by indentation, python-style  
+
+# Comments
+Use '//' to designate comments as follows:  
+// this is a comment  
+x = 4 // another comment  
+
+_cmple2c will translate this to:_  
+_/* This is a comment */_  
+_x = 4; /* another comment*/_  
+
+Use ''' for longer comments as follows:  
+'''  
+   This is a longer comment  
+   spanning several lines  
+'''  
+_cmple2c will translate this to:_  
+_/*   
+   This is a longer comment  
+   spanning several lines  
+*/_  
+
+# Variable and Function Declaration
+Functions are always declared in C-syle:  
+int f(int x, float y)  
+
+Variables need not be declared if it could be derived somewhere else.  
+x = f(5, 3.4) // no need to declare x
+
+Since we know that f() returns an int, the cmple2c would automatically create the declaration for you  
+int x; // <- automatically created by the translator  
+x = f(5, 3.4);  

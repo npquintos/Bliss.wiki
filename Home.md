@@ -17,6 +17,7 @@ Use '//' to designate comments as follows:
     x = 4 // another comment  
 
 _cmple2c will translate this to:_  
+
      /* This is a comment */   
      x = 4; /* another comment*/    
 

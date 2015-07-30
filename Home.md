@@ -12,12 +12,13 @@ Blocks are grouped by indentation, python-style
 
 # Comments
 Use '//' to designate comments as follows:  
-// this is a comment  
-x = 4 // another comment  
+
+    // this is a comment  
+    x = 4 // another comment  
 
 _cmple2c will translate this to:_  
-_/* This is a comment */_  
-_x = 4; /* another comment*/_  
+     /* This is a comment */   
+     x = 4; /* another comment*/    
 
 Use ''' for longer comments as follows:  
 '''  

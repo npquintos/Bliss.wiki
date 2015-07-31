@@ -97,57 +97,64 @@ cmple2c keeps a dictionary of typedef signatures for all defined function and ma
 # Function Call - named arguments and default values
 
 cmple code:
-    int f(int x=1, int y=2)
-      return x+y
 
-    z = f()
-    print z // prints 3
+int f(int m, int x=1, int y=2)
+  return x+y+m
 
-    z = f(4)
-    print z // prints 6
+z = f(11)
+print z 
 
-    z = f(y=5, x=7)
-    print z // prints 12
+z = f(4, 5)
+print z
 
-    v = 10
-    z = f(y=v)
-    print z // prints 11
+z = f(10, y=5, x=7)
+print z
 
-Will be translated to:
+v = 10
+z = f(40, y=v)
+print z
 
-    typedef struct f_struct {
-        int x;
-        int y;
-    } f_struct;
+This is translated to:
 
-    #define f(...) f((f_struct){.x=1,.y=2, __VA_ARGS__})
+#include <stdio.h>
 
-    int (f)(f_struct r) {
-        return r.x+r.y;
-    }
+typedef struct f_struct {
+    int m;
+    int x;
+    int y;
+} f_struct;
 
-    int main() {                                                                     
-        int z;
+#define f(...) f((f_struct){.m=0,.x=1,.y=2, __VA_ARGS__})
 
-        z = f();
-        printf("%d\n", z);
+int (f)(f_struct r) {
+    return r.x+r.y+r.m;
+}
 
-        z = f(.x=4);
-        printf("%d\n", z);
+int main() {                                                                     
+    int z;
 
-        z = f(.y=5,.x=7);
-        printf("%d\n", z);
+    z = f(.m=11);
+    printf("%d\n", z);
 
-        int v = 10;
-        z = f(.y=v);
-        printf("%d\n", z);
-    }
+    z = f(.m=4, .x=5);
+    printf("%d\n", z);
+
+    z = f(.m=10,.y=5,.x=7);
+    printf("%d\n", z);
+
+    int v = 10;
+    z = f(.m=40,.y=v);
+    printf("%d\n", z);
+}
+
+
 
 Note that:
 - passed argument is wrapped in a struct which is automatically defined
 - a function wrapper is created that will intercept the call and re-invoke the original function.
 - x and y are replaced with '.x' and '.y', respectively in the function call
 - x and y are replaced with r.x and r.y in the function itself
+- This will allow a call like z = f() but this error will be detected when running cmple2c.
 
 
 

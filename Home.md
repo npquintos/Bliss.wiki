@@ -12,7 +12,7 @@ Attempts are made to make coding and typing easier. For example, to comment a co
 
 
 # Delimiters
-Blocks are grouped by indentation, python-style. The following Cymple statement  
+Blocks are grouped by indentation, python-style. The following Cmple statement  
 
     if 2 < x < 111
          z = 5
@@ -30,9 +30,9 @@ will be translated to this equivalent C statement
     else {
         z = -22;
         y = 22;
+    }  
 
 Notice that unlike python, no need for ':' at the if line.
-    }
 
 # Comments
 Use '//' to designate comments as follows:  
@@ -51,10 +51,10 @@ Use ''' for longer comments as follows:
    spanning several lines  
 '''  
 _cmple2c will translate this to:_  
-_/*   
-   This is a longer comment  
-   spanning several lines  
-*/_  
+    /*   
+       This is a longer comment  
+       spanning several lines  
+    */  
 
 # Variable and Function Declaration
 Functions are always declared in C-syle:  

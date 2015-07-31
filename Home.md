@@ -46,23 +46,51 @@ _cmple2c will translate this to:_
      x = 4; /* another comment*/    
 
 Use ''' for longer comments as follows:  
-'''  
-   This is a longer comment  
-   spanning several lines  
-'''  
-_cmple2c will translate this to:_  
+
+    '''  
+       This is a longer comment  
+       spanning several lines  
+    '''  
+_cmple2c will translate this to:_ 
+ 
     /*   
        This is a longer comment  
        spanning several lines  
     */  
 
 # Variable and Function Declaration
-Functions are always declared in C-syle:  
-int f(int x, float y)  
+Functions are always declared in C-syle and will not be modified by cmple2c
+  
+    int f(int x, float y)  
 
 Variables need not be declared if it could be derived somewhere else.  
-x = f(5, 3.4) // no need to declare x
 
-Since we know that f() returns an int, the cmple2c would automatically create the declaration for you  
-int x; // <- automatically created by the translator  
-x = f(5, 3.4);  
+    x = f(5, 3.4) // no need to declare x
+
+Since we know that f() returns an int, the cmple2c would automatically create the declaration for you as follows:
+ 
+    int x; // <- automatically created by the translator  
+    x = f(5, 3.4);  
+
+The first assignment will be used as the basis for making declaration
+
+Functions pointers are also automatically declared for each defined functions when needed so that functions may be passed as parameter. The following cmple code:
+
+    int f(int x, float y)
+        return x/y
+
+    g = f
+    print g(10, 5.0) // will print 2.0
+
+will be translated into:
+
+    int f(int x, float y) {
+        return x/y;
+    }
+
+    typedef int (*_cmple_f)(int, float);
+    _cmple_f g = &f;
+    print g(10, 5.0);
+
+cmple2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations.
+

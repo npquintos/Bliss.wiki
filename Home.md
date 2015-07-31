@@ -94,3 +94,60 @@ will be translated into:
 
 cmple2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations. The format is that it starts with '_cmple_f' followed by the argument data type - 'f' for float, 'i' for int, etc. This would allow it to easily find a match given function signature.
 
+# Function Call - named arguments and default values
+
+cmple code:
+    int f(int x=1, int y=2)
+      return x+y
+
+    z = f()
+    print z // prints 3
+
+    z = f(4)
+    print z // prints 6
+
+    z = f(y=5, x=7)
+    print z // prints 12
+
+    v = 10
+    z = f(y=v)
+    print z // prints 11
+
+Will be translated to:
+
+    typedef struct f_struct {
+        int x;
+        int y;
+    } f_struct;
+
+    #define f(...) f((f_struct){.x=1,.y=2, __VA_ARGS__})
+
+    int (f)(f_struct r) {
+        return r.x+r.y;
+    }
+
+    int main() {                                                                     
+        int z;
+
+        z = f();
+        printf("%d\n", z);
+
+        z = f(.x=4);
+        printf("%d\n", z);
+
+        z = f(.y=5,.x=7);
+        printf("%d\n", z);
+
+        int v = 10;
+        z = f(.y=v);
+        printf("%d\n", z);
+    }
+
+Note that:
+- passed argument is wrapped in a struct which is automatically defined
+- a function wrapper is created that will intercept the call and re-invoke the original function.
+- x and y are replaced with '.x' and '.y', respectively in the function call
+- x and y are replaced with r.x and r.y in the function itself
+
+
+

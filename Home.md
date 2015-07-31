@@ -88,9 +88,9 @@ will be translated into:
         return x/y;
     }
 
-    typedef int (*_cmple_f)(int, float);
-    _cmple_f g = &f;
+    typedef int (*_cmple_f_i_f)(int, float); // function pointer type definition added
+    _cmple_f_i_f g = &f;                     // function pointer declaration and address of operator added
     print g(10, 5.0);
 
-cmple2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations.
+cmple2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations. The format is that it starts with '_cmple_f' followed by the argument data type - 'f' for float, 'i' for int, etc. This would allow it to easily find a match given function signature.
 

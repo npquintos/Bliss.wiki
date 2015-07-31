@@ -7,12 +7,32 @@ Functionality is borrowed from various programming languages (Nim, Julia, Python
 # Why Another Language?
 Nim is the nearest to my liking but I still find it too complicated. Nim is like Pascal and my preference is C in terms of simplicity.
 
-Attempts are also made to make typing easier. For example, to comment a code, typing '//' or ''' is so much easier compared to typing /*   */
+Attempts are made to make coding and typing easier. For example, to comment a code, typing '//' or ''' is so much easier compared to typing /*   */. Also, python-like expressiveness is attempted and cymple2c will do the hard work of translating them to equivalent C code.
 
-Another one is approach to global variables. In a function, local variables would use = to change its value and use := if the intention is to change the value of the global variable. Variables within a block is more likely local than global. Hence, we use = for it and the coder should consciously use := if the intent is to change the global variable. This behavior only exists in case variables of same names are used inside and outside the block. Otherwise, scoping rules of C applies. More of this later.
+
 
 # Delimiters
 Blocks are grouped by indentation, python-style  
+
+    if 2 < x < 111
+         z = 5
+         y = 0
+    else
+         z = -22
+         y = 22
+
+will be translated to
+
+    if (2 < x && x < 111) {
+        z = 5;
+        y = 0;
+    }
+    else {
+        z = -22;
+        y = 22;
+
+Notice that unlike python, no need for ':' at the if line.
+    }
 
 # Comments
 Use '//' to designate comments as follows:  

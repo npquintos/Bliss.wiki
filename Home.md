@@ -12,7 +12,7 @@ Attempts are made to make coding and typing easier. For example, to comment a co
 
 
 # Delimiters
-Blocks are grouped by indentation, python-style  
+Blocks are grouped by indentation, python-style. The following Cymple statement  
 
     if 2 < x < 111
          z = 5
@@ -21,7 +21,7 @@ Blocks are grouped by indentation, python-style
          z = -22
          y = 22
 
-will be translated to
+will be translated to this equivalent C statement
 
     if (2 < x && x < 111) {
         z = 5;

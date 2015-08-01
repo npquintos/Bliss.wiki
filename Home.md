@@ -40,23 +40,13 @@ Use '//' to designate comments as follows:
     // this is a comment  
     x = 4 // another comment  
 
-_cmple2c will translate this to:_  
-
-     /* This is a comment */   
-     x = 4; /* another comment*/    
-
 Use ''' for longer comments as follows:  
 
     '''  
        This is a longer comment  
        spanning several lines  
     '''  
-_cmple2c will translate this to:_ 
- 
-    /*   
-       This is a longer comment  
-       spanning several lines  
-    */  
+cmple2c will simply ignore these comments. None of these comments will appear in the translated C code.
 
 # Variable and Function Declaration
 Functions are always declared in C-syle and will not be modified by cmple2c
@@ -74,7 +64,7 @@ Since we know that f() returns an int, the cmple2c would automatically create th
 
 The first assignment will be used as the basis for making declaration
 
-Functions pointers are also automatically declared for each defined functions when needed so that functions may be passed as parameter. The following cmple code:
+Functions pointers are also automatically declared for each defined functions when function names appear on the right hand side of the assignment operator (=). This is needed so that functions may be passed as parameter. The following cmple code:
 
     int f(int x, float y)
         return x/y
@@ -94,58 +84,66 @@ will be translated into:
 
 cmple2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations. The format is that it starts with '_cmple_f' followed by the argument data type - 'f' for float, 'i' for int, etc. This would allow it to easily find a match given function signature.
 
+The following function declaration is also allowed:
+
+    int g(int x, y, float z)
+
+This is equivalent to:
+
+    int g(int x, int y, floatz)
+
 # Function Call - named arguments and default values
 
 cmple code:
 
-int f(int m, int x=1, int y=2)
-  return x+y+m
+    int f(int m, int x=1, int y=2)
+      return x+y+m
 
-z = f(11)
-print z 
+    z = f(11)
+    print z // prints 14
 
-z = f(4, 5)
-print z
+    z = f(4, 5)
+    print z // prints 11
 
-z = f(10, y=5, x=7)
-print z
+    z = f(10, y=5, x=7)
+    print z // prints 22
 
-v = 10
-z = f(40, y=v)
-print z
+    v = 10
+    z = f(40, y=v)
+    print z // prints 51
 
 This is translated to:
 
-#include <stdio.h>
+    #include <stdio.h>
 
-typedef struct f_struct {
-    int m;
-    int x;
-    int y;
-} f_struct;
+    typedef struct f_struct {
+        int m;
+        int x;
+        int y;
+    } f_struct;
 
-#define f(...) f((f_struct){.m=0,.x=1,.y=2, __VA_ARGS__})
+    #define f(...) f((f_struct){.m=0,.x=1,.y=2, __VA_ARGS__})
 
-int (f)(f_struct r) {
-    return r.x+r.y+r.m;
-}
+    int (f)(f_struct r) {
+        return r.x+r.y+r.m;
+    }
 
-int main() {                                                                     
-    int z;
+    int main() {                                                                     
+        int z;
 
-    z = f(.m=11);
-    printf("%d\n", z);
+        z = f(.m=11);
+        printf("%d\n", z);
 
-    z = f(.m=4, .x=5);
-    printf("%d\n", z);
+        z = f(.m=4, .x=5);
+        printf("%d\n", z);
 
-    z = f(.m=10,.y=5,.x=7);
-    printf("%d\n", z);
+        z = f(.m=10,.y=5,.x=7);
+        printf("%d\n", z);
 
-    int v = 10;
-    z = f(.m=40,.y=v);
-    printf("%d\n", z);
-}
+        int v = 10;
+        z = f(.m=40,.y=v);
+        printf("%d\n", z);
+    }
 
 
 
@@ -155,6 +153,5 @@ Note that:
 - x and y are replaced with '.x' and '.y', respectively in the function call
 - x and y are replaced with r.x and r.y in the function itself
 - This will allow a call like z = f() but this error will be detected when running cmple2c.
-
 
 

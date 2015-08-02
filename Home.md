@@ -184,3 +184,16 @@ or more simply,
 Once the 'result' variable is used in a function, its value would be returned instead of the last calculation as in Style 3.
 
 NEVER use 'result' variable in your function other than to store the value that you intend to return. You cannot override this variable for anything other than that.
+
+Styles 1, 2 and 3 will be translated as:
+
+    int f(float x, float y, float z) {
+        return x*x - 4*y + z;
+    }
+
+Style 4 will be translated as:
+
+    int f(float x, float y, float z) {
+        int result;
+        result = x*x - 4*y + z;
+        return result;

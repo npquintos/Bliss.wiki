@@ -16,7 +16,7 @@ At this point, no code has been written yet. I am cataloguing the desired featur
 # Delimiters
 Blocks are grouped by indentation, python-style. The following Cmple statement  
 
-    if 2 < x < 111
+    if 2 < x < 111 < x*x
          z = 5
          y = 0
     else
@@ -25,7 +25,7 @@ Blocks are grouped by indentation, python-style. The following Cmple statement
 
 will be translated to this equivalent C statement
 
-    if (2 < x && x < 111) {
+    if (2 < x && x < 111 && 111 < x*x) {
         z = 5;
         y = 0;
     }

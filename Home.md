@@ -1,13 +1,15 @@
 Welcome to the Cmple wiki!
 # The Idea
-A language that is as easy to use as python but the speed of C. This language will be called Cmple (pronounced 'simple') whose syntax is a mix between C (in terms of variable declaration) and python (everything else). A translator to C, called cmple2c, would translate the Cmple code to C and then, compiled using C compiler.
+A language that is as easy to use as python but the speed of C. This language will be called Cmple (pronounced 'simple') whose syntax is a mix between C (in terms of variable declaration) and python (everything else). A translator to C, called cmple2c, would translate the Cmple code to C and then, compiled using C compiler. In other words, Cmple provides the abstraction where you could code rapidly and have less mistakes, which then gets translated to C syntax using cmple2c. Then you compile the resulting C-code.
 
-Functionality is borrowed from various programming languages (Nim, Julia, Python, C) to allow better abstraction and ease of use.
+Functionality and features are borrowed from various programming languages (Nim, Julia, Python, C) to allow better abstraction and ease of use.
 
 # Why Another Language?
 Nim is the nearest to my liking but I still find it too complicated. Nim is like Pascal and my preference is C in terms of simplicity.
 
 Attempts are made to make coding and typing easier. For example, to comment a code, typing '//' or ''' is so much easier compared to typing /*   */. Also, python-like expressiveness is attempted and cymple2c will do the hard work of translating them to equivalent C code.
+
+At this point, no code has been written yet. I am cataloguing the desired features and how they will be translated to the equivalent C-code
 
 
 
@@ -90,7 +92,7 @@ The following function declaration is also allowed:
 
 This is equivalent to:
 
-    int g(int x, int y, floatz)
+    int g(int x, int y, float z)
 
 # Function Call - named arguments and default values
 
@@ -154,4 +156,31 @@ Note that:
 - x and y are replaced with r.x and r.y in the function itself
 - This will allow a call like z = f() but this error will be detected when running cmple2c.
 
+# Functions in Different Forms
 
+## Style 1. As a Mathematical Expression
+
+    int f(float x, float y, float z) = x*x - 4*y + z
+
+or more simply,
+
+    int f(float x, y, z) = x*x - 4*y + z
+
+## Style 2. Typical function definition
+
+    int f(float x, y, z)
+        return x*x - 4*y + z
+
+## Style 3. Last calculation is returned by default if the function returns a value
+
+    int f(float x, y, z)
+        x*x - 4*y + z
+
+## Style 4. Result variable exists by default having the same data type as the returned value and is automatically returned. Doing an explicit return is still allowed but not necessary.
+
+    int f(float x, y, z)
+        result = x*x - 4*y + z
+
+Once the 'result' variable is used in a function, its value would be returned instead of the last calculation as in Style 3.
+
+NEVER use 'result' variable in your function other than to store the value that you intend to return. You cannot override this variable for anything other than that.

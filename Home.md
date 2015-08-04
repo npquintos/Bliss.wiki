@@ -197,3 +197,21 @@ Style 4 will be translated as:
         int result;
         result = x*x - 4*y + z;
         return result;
+
+# Classes
+
+Here is an example of cmple class
+
+    class Person
+        init(age, name)
+            int age = age
+            str name = name
+
+        int multiply_age_by(int n) = age * n
+
+    // How to use the class
+    p = Person(12, 'John')
+    ten_times_age = p.multiply_age_by(10)
+
+This is translated to C as:
+

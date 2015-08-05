@@ -207,14 +207,19 @@ Here is an example of cmple class
         init(int age, str name)
             int age = age  // instance variables
             str name = name
-            ++total_count
+            ++total_count  // increment the class variable
 
         int multiply_age_by(int n) = age * n
+     
+        float raise_salary(float percent)
+            salary * (1 + percent/100)
+
 
     // How to use the class
     p = Person(12, 'John')
     ten_times_age = p.multiply_age_by(10)
     print 'total_count = %s', Person.total_count 
+    print 'raised salary by 10%', p.raise_salary(10)
 
 This is translated to C as:
 
@@ -222,12 +227,19 @@ This is translated to C as:
         return p.age * n;
     }
 
+    float Person_raise_salary(Person *p, float percent) {
+            return p.salary * (1 + percent/100);
+    }
+
     typedef int (*cmple_Person_multiply_age_by_Person_i)(Person *, int);
+    typedef float (*cmple_Person_raise_salary_Person_i)(Person *, int);
+
     int Person_total_count = 0;
     typedef struct Person {
         int age;
         char *name;
-        cmple_Person_multiply_age_by_Person_i multiply_age_by = &Person_multiply_age_by
+        cmple_Person_multiply_age_by_Person_i multiply_age_by = &Person_multiply_age_by;
+        cmple_Person_raise_salary_Person_i raise_salary = &Person_raise_salary;
     } Person;
 
     Person *Person_init(int age, char *name) {

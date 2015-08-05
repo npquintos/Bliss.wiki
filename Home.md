@@ -218,6 +218,16 @@ instead of
 
     len(a)
 
+cmple would translate 
+
+    value = arg1.f(arg2, arg3)
+
+into
+
+    value = f(arg1, arg2, arg3);
+
+Note that if arg1 is an object, 'self' (in python parlance), is actually sent to the function itself.
+
 # Classes
 
 Here is an example of cmple class
@@ -243,6 +253,8 @@ Here is an example of cmple class
 
 This is translated to C as:
 
+    int Person_total_count = 0;
+
     int Person_multiply_age_by(Person *p, int n) {
         return p.age * n;
     }
@@ -254,7 +266,6 @@ This is translated to C as:
     typedef int (*cmple_Person_multiply_age_by_Person_i)(Person *, int);
     typedef float (*cmple_Person_raise_salary_Person_i)(Person *, int);
 
-    int Person_total_count = 0;
     typedef struct Person {
         int age;
         char *name;

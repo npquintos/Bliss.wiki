@@ -198,6 +198,26 @@ Style 4 will be translated as:
         result = x*x - 4*y + z;
         return result;
 
+# Function Calls
+
+Two styles are provided: 
+
+The usual one:
+
+    value = f(arg1, arg2, arg3)
+
+The alternate:
+
+    value = arg1.f(arg2, arg3)
+
+The alternate is useful for classes like if you have an array 'a' and you want to get the length, you could do 
+
+    a.len() 
+
+instead of 
+
+    len(a)
+
 # Classes
 
 Here is an example of cmple class

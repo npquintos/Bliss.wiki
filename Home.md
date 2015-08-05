@@ -203,15 +203,41 @@ Style 4 will be translated as:
 Here is an example of cmple class
 
     class Person
-        init(age, name)
-            int age = age
+        int total_count = 0 // class variable
+        init(int age, str name)
+            int age = age  // instance variables
             str name = name
+            ++total_count
 
         int multiply_age_by(int n) = age * n
 
     // How to use the class
     p = Person(12, 'John')
     ten_times_age = p.multiply_age_by(10)
+    print 'total_count = %s', Person.total_count 
 
 This is translated to C as:
+
+    int Person_multiply_age_by(Person *p, int n) {
+        return p.age * n;
+    }
+
+    typedef int (*cmple_Person_multiply_age_by_Person_i)(Person *, int);
+    int Person_total_count = 0;
+    typedef struct Person {
+        int age;
+        char *name;
+        cmple_Person_multiply_age_by_Person_i multiply_age_by = &Person_multiply_age_by
+    } Person;
+
+    Person *Person_init(int age, char *name) {
+        Person *p = malloc(sizeof(Person));
+        char *_name = malloc(sizeof(char) * strlen(name));
+        p.name = _name;
+        p.age = age;
+        return p;
+
+
+ 
+    
 

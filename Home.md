@@ -1,20 +1,23 @@
-Welcome to the Cmple wiki!
+Welcome to the Bliss wiki!
 # The Idea
-A language that is as easy to use as python but the speed of C. This language will be called Cmple (pronounced 'simple') whose syntax is a mix between C (in terms of variable declaration) and python (everything else). A translator to C, called cmple2c, would translate the Cmple code to C and then, compiled using C compiler. In other words, Cmple provides the abstraction where you could code rapidly and have less mistakes, which then gets translated to C syntax using cmple2c. Then you compile the resulting C-code.
+Bliss is a new language that is as easy to use as python but the speed of C. The syntax is a mix between C (in terms of variable declaration) and python (everything else). A translator to C, called bliss2c, would translate the bliss code to C and then, compiled using C compiler. In other words, bliss provides the abstraction where you could code rapidly and have less mistakes, which then gets translated to C syntax using bliss2c. Then you compile the resulting C-code.
 
 Functionality and features are borrowed from various programming languages (Nim, Julia, Python, C) to allow better abstraction and ease of use.
 
 # Why Another Language?
 Nim is the nearest to my liking but I still find it too complicated. Nim is like Pascal and my preference is C in terms of simplicity.
 
-Attempts are made to make coding and typing easier. For example, to comment a code, typing '//' or ''' is so much easier compared to typing /*   */. Also, python-like expressiveness is attempted and cymple2c will do the hard work of translating them to equivalent C code.
+Design objectives are:
+* Simple language syntax that is easy to remember and flows naturally
+* Commonly used patterns are made as simple as possible
+* Commonly used symbols should be easy to type
 
-At this point, no code has been written yet. I am cataloguing the desired features and how they will be translated to the equivalent C-code
+At this point, no code has been written yet. I am still cataloging the desired features and how they will be translated to the equivalent C-code
 
 
 
 # Delimiters
-Blocks are grouped by indentation, python-style. The following Cmple statement  
+Blocks are grouped by indentation, python-style. The following bliss statement  
 
     if 2 < x < 111 < x*x
          z = 5
@@ -48,10 +51,10 @@ Use ''' for longer comments as follows:
        This is a longer comment  
        spanning several lines  
     '''  
-cmple2c will simply ignore these comments. None of these comments will appear in the translated C code.
+bliss2c will simply ignore these comments. None of these comments will appear in the translated C code.
 
 # Variable and Function Declaration
-Functions are always declared in C-syle and will not be modified by cmple2c
+Functions are always declared in C-syle and will not be modified by bliss2c
   
     int f(int x, float y)  
 
@@ -59,20 +62,20 @@ Variables need not be declared if it could be derived somewhere else.
 
     x = f(5, 3.4) // no need to declare x
 
-Since we know that f() returns an int, the cmple2c would automatically create the declaration for you as follows:
+Since we know that f() returns an int, the bliss2c would automatically create the declaration for you as follows:
  
     int x; // <- automatically created by the translator  
     x = f(5, 3.4);  
 
 The first assignment will be used as the basis for making declaration
 
-Functions pointers are also automatically declared for each defined functions when function names appear on the right hand side of the assignment operator (=). This is needed so that functions may be passed as parameter. The following cmple code:
+Functions pointers are also automatically declared for each defined functions when function names appear on the right hand side of the assignment operator (=). This is needed so that functions may be passed as parameter. The following bliss code:
 
     int f(int x, float y)
         return x/y
 
     g = f
-    print g(10, 5.0) // will print 2.0
+    print(:g(10, 5.0)) // will print 2.0
 
 will be translated into:
 
@@ -82,9 +85,9 @@ will be translated into:
 
     typedef int (*_cmple_f_i_f)(int, float); // function pointer type definition added
     _cmple_f_i_f g = &f;                     // function pointer declaration and address of operator added
-    print g(10, 5.0);
+    printf("%f\n", g(10, 5.0));
 
-cmple2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations. The format is that it starts with '_cmple_f' followed by the argument data type - 'f' for float, 'i' for int, etc. This would allow it to easily find a match given function signature.
+bliss2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations. The format is that it starts with '_bliss_f' followed by the argument data type - 'f' for float, 'i' for int, etc. This would allow it to easily find a match given function signature.
 
 The following function declaration is also allowed:
 
@@ -93,6 +96,22 @@ The following function declaration is also allowed:
 This is equivalent to:
 
     int g(int x, int y, float z)
+
+# Print function
+
+A call like
+
+    print(Text to be printed. Age is :age, name is :name, age is :age:5.2)
+
+will be translated to:
+
+    printf("Text to be printed. Age is %d, name is %s, age is %5.2f\n", (age, name));
+
+Notice that:
+1. When you print, it will most likely be a text. Hence, by default, you don't even have to quote the text part. It knows that it is text.
+2.  Instead of using a place holder for the value and enumerating the values at the end of the print statement, the variable name is simply placed there. The colon (:) is an identifier saying that the next token is to be replaced with that variable's value. With this approach, you will not commit that mistake where the format does not match the number of variables to be printed. I am tempted to use '$' (nim's style) but colon is easier to type than $.
+3.  Formatting follows the variable name. Syntax follows that of C.
+
 
 # Function Call - named arguments and default values
 

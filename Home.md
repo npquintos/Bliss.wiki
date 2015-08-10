@@ -51,6 +51,23 @@ Use ''' for longer comments as follows:
     '''  
 bliss2c will simply ignore these comments. None of these comments will appear in the translated C code.
 
+# Variable Assignment
+
+The following Bliss code
+
+    x = y = z = 5
+
+    u = v = f(10)
+
+Would be translated by bliss2c into
+
+    z = 5;
+    y = z;
+    x = y;
+
+    v = f(10);
+    u = v;
+
 # Variable and Function Declaration
 Functions are always declared in C-syle and will not be modified by bliss2c
   

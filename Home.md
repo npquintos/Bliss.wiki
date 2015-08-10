@@ -5,16 +5,14 @@ Bliss is a new language that is as easy to use as python but the speed of C. The
 Functionality and features are borrowed from various programming languages (Nim, Julia, Python, C) to allow better abstraction and ease of use.
 
 # Why Another Language?
-Nim is the nearest to my liking but I still find it too complicated. Nim is like Pascal and my preference is C in terms of simplicity.
+Despite numerous languages out there, I still find much to be desired. Python is the nearest to my ideal: easy to learn, can be productive despite knowing only 5% of it, intuitive syntax that you could easily remember, and lots of ready-made module for almost anything. The only downside is that it is not compiled and I find myself needing that extra speed. The next best candidate is Nim but it is too complicated to my liking. I believe in very simple syntax, with the compiler doing the hard work of figuring out how to deal with it. You will understand what I meant as you read along.
 
 Design objectives are:
 * Simple language syntax that is easy to remember and flows naturally
 * Commonly used patterns are made as simple as possible
 * Commonly used symbols should be easy to type
 
-At this point, no code has been written yet. I am still cataloging the desired features and how they will be translated to the equivalent C-code
-
-
+At this point, no code has been written yet. I am still cataloging the desired features and how they will be translated to the equivalent C-code. I am hoping that somebody with more C experience would join in and propose a better approach, or even propose better usage pattern.
 
 # Delimiters
 Blocks are grouped by indentation, python-style. The following bliss statement  
@@ -37,7 +35,7 @@ will be translated to this equivalent C statement
         y = 22;
     }  
 
-Notice that unlike python, no need for ':' at the if line.
+Notice that unlike python, no need for ':' at the 'if' and 'else' line. Notice also that comparison is more straightforward.
 
 # Comments
 Use '//' to designate comments as follows:  
@@ -111,6 +109,7 @@ Notice that:
 1. When you print, it will most likely be a text. Hence, by default, you don't even have to quote the text part. It knows that it is text.
 2.  Instead of using a place holder for the value and enumerating the values at the end of the print statement, the variable name is simply placed there. The colon (:) is an identifier saying that the next token is to be replaced with that variable's value. With this approach, you will not commit that mistake where the format does not match the number of variables to be printed. I am tempted to use '$' (nim's style) but colon is easier to type than $.
 3.  Formatting follows the variable name. Syntax follows that of C.
+4.  Formatting string is automatically figured out because data type is known. For example, 'age' is known to be an integer. Hence the formatting string would be %d.
 
 
 # Function Call - named arguments and default values
@@ -121,17 +120,17 @@ cmple code:
       return x+y+m
 
     z = f(11)
-    print z // prints 14
+    print(:z) // prints 14
 
     z = f(4, 5)
-    print z // prints 11
+    print(:z) // prints 11
 
     z = f(10, y=5, x=7)
-    print z // prints 22
+    print(:z) // prints 22
 
     v = 10
     z = f(40, y=v)
-    print z // prints 51
+    print(:z) // prints 51
 
 This is translated to:
 
@@ -175,7 +174,7 @@ Note that:
 - x and y are replaced with r.x and r.y in the function itself
 - This will allow a call like z = f() but this error will be detected when running cmple2c.
 
-# Functions in Different Forms
+# Function Definition in Different Forms
 
 ## Style 1. As a Mathematical Expression
 
@@ -247,59 +246,120 @@ into
 
 Note that if arg1 is an object, 'self' (in python parlance), is actually sent to the function itself.
 
+# Function Call Pass by Value and Pass by Reference
+
+If you have a variable 'x' and want its value changed through a function call, place ':x' in the function call instead of 'x', and also in the function definition.
+
+    void h(int :x, y)  // you want x in the calling body to update x here, so use :x in the declaration
+        x = 3 * y
+
+    int main(void)
+        x = 0
+        h(:x, 5)  // you want x here to be updated by h(), so, use ':x' notation
+        print(:x) // will print 15
+
+will be translated to:
+
+    void h(int *x, y) {
+        *x = 3 * y;
+    }
+
+    int main(void)
+    {
+        int x = 0;
+        h(&x, 5);
+        printf("%d\n", x);
+    }
+
+Notice that:
+1.  When a call is made to function h, ':x' is used. This indicates that you want 'x' in the calling body to be replaced after the function call.
+
+2.  The ':x' in the h argument is simply a confirmation that indeed, you want 'x' in the calling body to be replaced within this function.
+
+3.  Inside the h body definition, you just use 'x' (no colon before it).
+
+The abstraction that is desired is not to be bothered with the *x or &x notation and keep track of whether you are passing an address or value. You have a harder problem to solve and should not be bothered with these little things. In Bliss, you use :x to indicate that you want 'x' value to be updated by the function that is being called, use :x in the function declaration to confirm that this function will indeed update 'x' in the calling body, and then use 'x' everywhere else in the function itself, not bothering whether it is an address or a value - bliss2c will figure it out.
+
 # Classes
 
-Here is an example of cmple class
+Here is an example of Bliss class
 
     class Person
         int total_count = 0 // class variable
-        init(int age, str name)
+        init(int age, str name, float salary)
             int age = age  // instance variables
             str name = name
+            float salary = salary
             ++total_count  // increment the class variable
 
         int multiply_age_by(int n) = age * n
-     
+
         float raise_salary(float percent)
             salary * (1 + percent/100)
 
-
     // How to use the class
-    p = Person(12, 'John')
-    ten_times_age = p.multiply_age_by(10)
-    print 'total_count = %s', Person.total_count 
-    print 'raised salary by 10%', p.raise_salary(10)
+    p = Person(12, 'John', 10000)
+    q = Person(31, 'Peter', 40000')
+    print(ten times age = :p.multiply_age_by(10) for :p.name)
+    print(total_count = :Person.total_count)
+    print(raised salary by 10% = :p.raise_salary(10) for :p.name)
+    print(ten times age = :q.multiply_age_by(10) for :q.name)
+    print(total_count = :q.total_count)
+    print(raised salary by 10% = :q.raise_salary(10) for :q.name)
+
 
 This is translated to C as:
+  
+    #include <stdio.h>
+    #include <string.h>
+    #include <stdlib.h>
 
     int Person_total_count = 0;
 
-    int Person_multiply_age_by(Person *p, int n) {
+    typedef struct Person Person;
+    typedef int (*cmple_f_Person_i)(Person, int);
+    typedef float (*cmple_f_Person_f)(Person, float);
+
+    struct Person {
+        int age;
+        char *name;
+        float salary;
+        cmple_f_Person_i multiply_age_by;
+        cmple_f_Person_f raise_salary;
+    };
+
+    int Person_multiply_age_by(Person p, int n) {
         return p.age * n;
     }
 
-    float Person_raise_salary(Person *p, float percent) {
+    float Person_raise_salary(Person p, float percent) {
             return p.salary * (1 + percent/100);
     }
 
-    typedef int (*cmple_Person_multiply_age_by_Person_i)(Person *, int);
-    typedef float (*cmple_Person_raise_salary_Person_i)(Person *, int);
 
-    typedef struct Person {
-        int age;
-        char *name;
-        cmple_Person_multiply_age_by_Person_i multiply_age_by = &Person_multiply_age_by;
-        cmple_Person_raise_salary_Person_i raise_salary = &Person_raise_salary;
-    } Person;
-
-    Person *Person_init(int age, char *name) {
-        Person *p = malloc(sizeof(Person));
-        char *_name = malloc(sizeof(char) * strlen(name));
-        p.name = _name;
+    Person Person_init(int age, char *name, float salary) {
+        Person p;
+        p.name = malloc((1+strlen(name))*sizeof(char));
+        strcpy(p.name, name);
         p.age = age;
+        p.salary = salary;
+        p.multiply_age_by = &Person_multiply_age_by;
+        p.raise_salary = &Person_raise_salary;
+        ++Person_total_count;
         return p;
+    }
 
+    int main(void)
+    {
+        Person p;
+        Person q;
+        p = Person_init(12, "John", 10000.0);
+        q = Person_init(31, "Peter", 40000.0);
+        printf("ten time age = %d for %s\n", p.multiply_age_by(p, 10), p.name);
+        printf("total count = %d\n", Person_total_count);
+        printf("raised salary by 10percent = %f for %s\n", p.raise_salary(p, 10.0), p.name);
+        printf("ten time age = %d for %s\n", q.multiply_age_by(q, 10), q.name);
+        printf("raised salary by 10percent = %f for %s\n", q.raise_salary(q, 10.0), q.name);
+    }
 
- 
     
-

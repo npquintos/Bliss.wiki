@@ -328,6 +328,7 @@ Here is an example of Bliss class
 This is translated to C as:
   
     #include <stdio.h>
+    #include <assert.h>
     #include <string.h>
     #include <stdlib.h>
 
@@ -357,6 +358,7 @@ This is translated to C as:
     Person Person_init(int age, char *name, float salary) {
         Person p;
         p.name = malloc((1+strlen(name))*sizeof(char));
+        assert(p.name != NULL);
         strcpy(p.name, name);
         p.age = age;
         p.salary = salary;

@@ -265,6 +265,28 @@ Note that if arg1 is an object, 'self' (in python parlance), is actually sent to
 
 # Function Call Pass by Value and Pass by Reference
 
+By default, parameters passed to functions (even lists or arrays) are copies. For example, this Bliss code:
+
+    void f(str s)
+        s[0] = 'x'
+
+    str v = 'abcd'
+    f(v)
+    print(:v)  // would print 'abcd'
+
+This is actually translated to C as:
+
+    void f(char *s) {
+        s[0] = 'x';
+    }
+
+    int main(void) 
+    {
+      char *v = "abcd";
+      f(strdup(v));
+      printf("%s\n", v);
+    }
+
 If you have a variable 'x' and want its value changed through a function call, place ':x' in the function call instead of 'x', and also in the function definition.
 
     void h(int :x, y)  // you want x in the calling body to update x here, so use :x in the declaration

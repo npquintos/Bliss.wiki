@@ -325,20 +325,21 @@ Here is an example of Bliss class
 
     class Person
         int total_count = 0 // class variable
-        init(int age, str name, float salary)
-            int age = age  // instance variables
-            str name = name
-            float salary = salary
+        init(int self.age, str self.name, str position)
+            if position == "manager"
+                float self.salary = 10000
+            else
+                float self.salary = 8000
             ++total_count  // increment the class variable
 
-        int multiply_age_by(int n) = age * n
+        int multiply_age_by(int n) = self.age * n
 
         float raise_salary(float percent)
-            salary * (1 + percent/100)
+            self.salary * (1 + percent/100)
 
     // How to use the class
-    p = Person(12, 'John', 10000)
-    q = Person(31, 'Peter', 40000')
+    p = Person(12, 'John', 'manager')
+    q = Person(31, 'Peter', 'clerk')
     print(ten times age = :p.multiply_age_by(10) for :p.name)
     print(total_count = :Person.total_count)
     print(raised salary by 10% = :p.raise_salary(10) for :p.name)
@@ -346,6 +347,15 @@ Here is an example of Bliss class
     print(total_count = :q.total_count)
     print(raised salary by 10% = :q.raise_salary(10) for :q.name)
 
+Notice that in the class initialization, instance variables are identified with "self", to distinguish them from, say, temporary variables, that are not supposed to be saved with that instance. Values also goes directly to the instance variables by mere inclusion of them in the "init" argument. In other words,
+
+    init(int self.age, char *self.name)
+
+is equivalent to:
+
+    init(int age, char *name)
+        self.age = age
+        self.name = name
 
 This is translated to C as:
   
@@ -377,13 +387,16 @@ This is translated to C as:
     }
 
 
-    Person Person_init(int age, char *name, float salary) {
+    Person Person_init(int age, char *name, char *position) {
         Person p;
         p.name = malloc((1+strlen(name))*sizeof(char));
         assert(p.name != NULL);
         strcpy(p.name, name);
         p.age = age;
-        p.salary = salary;
+        if (!strcmp(position, "manager")
+            p.salary = 10000;
+        else
+            p.salary = 8000;
         p.multiply_age_by = &Person_multiply_age_by;
         p.raise_salary = &Person_raise_salary;
         ++Person_total_count;

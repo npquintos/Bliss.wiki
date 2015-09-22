@@ -367,22 +367,22 @@ This is translated to C as:
     int Person_total_count = 0;
 
     typedef struct Person Person;
-    typedef int (*cmple_f_Person_i)(Person, int);
-    typedef float (*cmple_f_Person_f)(Person, float);
+    typedef int (*_bliss_f_Person_i)(Person, int);
+    typedef float (*_bliss_f_Person_f)(Person, float);
 
     struct Person {
         int age;
         char *name;
         float salary;
-        cmple_f_Person_i multiply_age_by;
-        cmple_f_Person_f raise_salary;
+        _bliss_f_Person_i _bliss_Person_multiply_age_by;
+        _bliss_f_Person_f Person_raise_salary;
     };
 
-    int Person_multiply_age_by(Person p, int n) {
+    int _bliss_Person_multiply_age_by(Person p, int n) {
         return p.age * n;
     }
 
-    float Person_raise_salary(Person p, float percent) {
+    float _bliss_Person_raise_salary(Person p, float percent) {
             return p.salary * (1 + percent/100);
     }
 
@@ -416,4 +416,18 @@ This is translated to C as:
         printf("raised salary by 10percent = %f for %s\n", q.raise_salary(q, 10.0), q.name);
     }
 
+# List or Arrays
+
+In general, declaration below
+
+    list xyz v
+
+Is translated in C as
+
+     typedef struct {
+       _bliss_class_xyz **value;
+       long int len;
+    } _bliss_list_xyz;
+
+    _bliss_list_xyz v;
     

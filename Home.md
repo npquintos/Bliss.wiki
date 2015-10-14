@@ -431,3 +431,33 @@ Is translated in C as
 
     _bliss_list_xyz v;
     
+Then, access such as
+
+    m = v[i]
+
+is translated to C as:
+ 
+    m = v->value[i];
+
+assignment such as
+
+    v[i] = n
+
+is translated to C as:
+
+    memcpy(&(v->value[i]), &n, sizeof(_bliss_class_xyz));
+
+Iteration such as
+
+    for u in v
+        sum += u
+
+is translated to C as
+
+    for(int _i=0, _i<v->len, _i++) {
+        sum += v->value[i];
+    }
+
+
+
+    

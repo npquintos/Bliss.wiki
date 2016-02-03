@@ -98,8 +98,8 @@ will be translated into:
         return x/y;
     }
 
-    typedef int (*_cmple_f_i_f)(int, float); // function pointer type definition added
-    _cmple_f_i_f g = &f;                     // function pointer declaration and address of operator added
+    typedef int (*_bliss_f_i_f)(int, float); // function pointer type definition added
+    _bliss_f_i_f g = &f;                     // function pointer declaration and address of operator added
     printf("%f\n", g(10, 5.0));
 
 bliss2c keeps a dictionary of typedef signatures for all defined function and make appropriate declarations. The format is that it starts with '_bliss_f' followed by the argument data type - 'f' for float, 'i' for int, etc. This would allow it to easily find a match given function signature.
@@ -131,7 +131,7 @@ Notice that:
 
 # Function Call - named arguments and default values
 
-cmple code:
+Bliss code:
 
     int f(int m, int x=1, int y=2)
       return x+y+m
@@ -189,7 +189,7 @@ Note that:
 - a function wrapper is created that will intercept the call and re-invoke the original function.
 - x and y are replaced with '.x' and '.y', respectively in the function call
 - x and y are replaced with r.x and r.y in the function itself
-- This will allow a call like z = f() but this error will be detected when running cmple2c.
+- This will allow a call like z = f() but this error will be detected when running bliss2c.
 
 # Function Definition in Different Forms
 
@@ -253,7 +253,7 @@ instead of
 
     len(a)
 
-cmple would translate 
+bliss2c would translate 
 
     value = arg1.f(arg2, arg3)
 

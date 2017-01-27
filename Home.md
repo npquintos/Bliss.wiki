@@ -263,6 +263,16 @@ into
 
 Note that if arg1 is an object, 'self' (in python parlance), is actually sent to the function itself.
 
+In general, if you have something like
+
+    a.f1(b, c).f2(d, e).f3(g).f4()
+
+gets translated to:
+
+    f4(f3(f2(f1(a, b, c), d, e), g))
+
+This allows you to pipe output of one function as input to another function, following a more natural flow of thought.
+
 # Function Call Pass by Value and Pass by Reference
 
 By default, parameters passed to functions (even lists or arrays) are copies. For example, this Bliss code:
